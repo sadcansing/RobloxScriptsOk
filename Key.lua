@@ -184,310 +184,258 @@ local function StartMainScript()
 end
 
 local function CreateGUI()
-    local Players = game:GetService("Players")
-    local TweenService = game:GetService("TweenService")
-    local player = Players.LocalPlayer
+    local player = game:GetService("Players").LocalPlayer
     local coreGui = game:GetService("CoreGui")
-    local targetParent = coreGui
+    local targetParent = pcall(function() return coreGui end) and coreGui or player:WaitForChild("PlayerGui")
+    
+    if targetParent:FindFirstChild("OYB_KeySystem") then targetParent.OYB_KeySystem:Destroy() end
 
-    if not pcall(function() return coreGui.Name end) then
-        targetParent = player:WaitForChild("PlayerGui")
-    end
-
-    if targetParent:FindFirstChild("OYB_KeySystem") then
-        targetParent.OYB_KeySystem:Destroy()
-    end
-
-    local Theme = {
-        Background = Color3.fromRGB(13, 17, 29),
-        Panel = Color3.fromRGB(20, 27, 43),
-        Input = Color3.fromRGB(26, 35, 54),
-        Blue = Color3.fromRGB(45, 130, 255),
-        BlueDark = Color3.fromRGB(30, 95, 210),
-        White = Color3.fromRGB(240, 245, 255),
-        Muted = Color3.fromRGB(145, 158, 180),
-        Red = Color3.fromRGB(255, 75, 85)
-    }
-
-    local ScreenGui = Instance.new("ScreenGui")
+    local ScreenGui = Instance.new("ScreenGui", targetParent)
     ScreenGui.Name = "OYB_KeySystem"
     ScreenGui.ResetOnSpawn = false
-    ScreenGui.Parent = targetParent
 
-    local MainFrame = Instance.new("Frame")
-    MainFrame.Name = "MainFrame"
-    MainFrame.Size = UDim2.new(0, 340, 0, 200)
-    MainFrame.Position = UDim2.new(0.5, -170, 0.5, -100)
-    MainFrame.BackgroundColor3 = Theme.Background
-    MainFrame.BorderSizePixel = 0
-    MainFrame.Active = true
+    local MainFrame = Instance.new("Frame", ScreenGui)
+    MainFrame.Size = UDim2.new(0, 340, 0, 420)
+    MainFrame.Position = UDim2.new(0.5, -170, 0.5, -210)
+    MainFrame.BackgroundColor3 = Color3.fromRGB(15, 15, 15)
+    MainFrame.Active = true;
     MainFrame.Draggable = true
-    MainFrame.ClipsDescendants = true
-    MainFrame.Parent = ScreenGui
+    Instance.new("UICorner", MainFrame).CornerRadius = UDim.new(0, 15)
+    
+    local mainStroke = Instance.new("UIStroke", MainFrame)
+    mainStroke.Thickness = 2;
+    mainStroke.Color = Color3.fromRGB(40, 40, 40)
 
-    Instance.new("UICorner", MainFrame).CornerRadius = UDim.new(0, 16)
-
-    local mainStroke = Instance.new("UIStroke")
-    mainStroke.Thickness = 1.5
-    mainStroke.Color = Theme.Blue
-    mainStroke.Transparency = 0.25
-    mainStroke.Parent = MainFrame
-
-    local function AddCorner(object, radius)
-        local corner = Instance.new("UICorner")
-        corner.CornerRadius = UDim.new(0, radius or 10)
-        corner.Parent = object
-    end
-
-    local function AddHover(button, normalColor, hoverColor)
-        button.MouseEnter:Connect(function()
-            TweenService:Create(button, TweenInfo.new(0.15), {
-                BackgroundColor3 = hoverColor
-            }):Play()
-        end)
-
-        button.MouseLeave:Connect(function()
-            TweenService:Create(button, TweenInfo.new(0.15), {
-                BackgroundColor3 = normalColor
-            }):Play()
-        end)
-    end
-
-    -- Top accent line
-    local Accent = Instance.new("Frame")
-    Accent.Size = UDim2.new(1, 0, 0, 4)
-    Accent.BackgroundColor3 = Theme.Blue
-    Accent.BorderSizePixel = 0
-    Accent.Parent = MainFrame
-
-    -- Header
-    local Title = Instance.new("TextLabel")
-    Title.Name = "Title"
-    Title.Size = UDim2.new(1, -65, 0, 48)
-    Title.Position = UDim2.new(0, 18, 0, 5)
-    Title.BackgroundTransparency = 1
-    Title.Text = Config.HubName
-    Title.TextColor3 = Theme.White
-    Title.Font = Enum.Font.GothamBold
-    Title.TextSize = 17
-    Title.TextXAlignment = Enum.TextXAlignment.Left
-    Title.Parent = MainFrame
-
-    -- Close button
-    local CloseBtn = Instance.new("TextButton")
-    CloseBtn.Name = "CloseBtn"
-    CloseBtn.Size = UDim2.new(0, 32, 0, 32)
-    CloseBtn.Position = UDim2.new(1, -43, 0, 12)
-    CloseBtn.BackgroundColor3 = Theme.Panel
-    CloseBtn.Text = "×"
-    CloseBtn.TextColor3 = Theme.Red
+    local CloseBtn = Instance.new("TextButton", MainFrame)
+    CloseBtn.Size = UDim2.new(0, 30, 0, 30)
+    CloseBtn.Position = UDim2.new(1, -35, 0, 10)
+    CloseBtn.BackgroundTransparency = 1
+    CloseBtn.Text = "X"
+    CloseBtn.TextColor3 = Color3.fromRGB(255, 50, 50)
     CloseBtn.Font = Enum.Font.GothamBold
-    CloseBtn.TextSize = 23
-    CloseBtn.Parent = MainFrame
-    AddCorner(CloseBtn, 9)
+    CloseBtn.TextSize = 18
+    CloseBtn.ZIndex = 10
+    CloseBtn.MouseButton1Click:Connect(function() ScreenGui:Destroy() end)
 
-    CloseBtn.MouseButton1Click:Connect(function()
-        ScreenGui:Destroy()
-    end)
+    local Title = Instance.new("TextLabel", MainFrame)
+    Title.Size = UDim2.new(1, 0, 0, 50)
+    Title.Text = Config.HubName
+    Title.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+    Title.TextColor3 = Color3.fromRGB(0, 170, 255)
+    Title.Font = Enum.Font.GothamBold;
+    Title.TextSize = 16
+    Instance.new("UICorner", Title).CornerRadius = UDim.new(0, 15)
 
-    AddHover(CloseBtn, Theme.Panel, Color3.fromRGB(55, 30, 40))
-
-    -- Description
-    local PromoText = Instance.new("TextLabel")
-    PromoText.Name = "PromoText"
-    PromoText.Size = UDim2.new(0.9, 0, 0, 38)
-    PromoText.Position = UDim2.new(0.05, 0, 0, 52)
+    local PromoText = Instance.new("TextLabel", MainFrame)
+    PromoText.Size = UDim2.new(0.9, 0, 0, 50)
+    PromoText.Position = UDim2.new(0.05, 0, 0, 50)
     PromoText.BackgroundTransparency = 1
     PromoText.Text = Config.HubDescription
-    PromoText.TextColor3 = Theme.Muted
-    PromoText.Font = Enum.Font.Gotham
-    PromoText.TextSize = 12
+    PromoText.TextColor3 = Color3.fromRGB(0, 170, 255)
+    PromoText.Font = Enum.Font.GothamBold;
+    PromoText.TextSize = 14
     PromoText.TextWrapped = true
-    PromoText.TextXAlignment = Enum.TextXAlignment.Left
-    PromoText.Parent = MainFrame
 
-    local currentYOffset = 100
-
-    local function CreateSocialButton(name, text, color, icon, url, statusText)
-        local button = Instance.new("TextButton")
-        button.Name = name
-        button.Size = UDim2.new(0.85, 0, 0, 36)
-        button.Position = UDim2.new(0.075, 0, 0, currentYOffset)
-        button.BackgroundColor3 = color
-        button.BorderSizePixel = 0
-        button.Text = "      " .. text
-        button.TextColor3 = Color3.new(1, 1, 1)
-        button.Font = Enum.Font.GothamBold
-        button.TextSize = 12
-        button.Parent = MainFrame
-
-        AddCorner(button, 9)
-        AddHover(button, color, color:Lerp(Color3.new(1, 1, 1), 0.12))
-
-        local image = Instance.new("ImageLabel")
-        image.Size = UDim2.new(0, 19, 0, 19)
-        image.Position = UDim2.new(0, 13, 0.5, -9)
-        image.BackgroundTransparency = 1
-        image.Image = icon
-        image.Parent = button
-
-        button.MouseButton1Click:Connect(function()
-            fSetClipboard(url)
-            Status.Text = statusText
-            Status.TextColor3 = color
+    local function AddRainbowStroke(parent)
+        local stroke = Instance.new("UIStroke", parent)
+        stroke.Thickness = 2
+        stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+        task.spawn(function()
+            while task.wait() do
+                local hue = tick() % 5 / 5
+                stroke.Color = Color3.fromHSV(hue, 1, 1)
+            end
         end)
-
-        currentYOffset = currentYOffset + 44
     end
 
+    local currentYOffset = 105
+
     if Config.ShowDiscord then
-        CreateSocialButton(
-            "DiscordBtn",
-            "JOIN DISCORD",
-            Color3.fromRGB(88, 101, 242),
-            "rbxassetid://18505728201",
-            Config.DiscordURL,
-            "Discord link copied!"
-        )
+        local DiscordBtn = Instance.new("TextButton", MainFrame)
+        DiscordBtn.Size = UDim2.new(0.85, 0, 0, 35)
+        DiscordBtn.Position = UDim2.new(0.075, 0, 0, currentYOffset)
+        DiscordBtn.Text = "      JOIN DISCORD"
+        DiscordBtn.Font = "GothamBold";
+        DiscordBtn.TextSize = 14
+        DiscordBtn.BackgroundColor3 = Color3.fromRGB(88, 101, 242)
+        DiscordBtn.TextColor3 = Color3.new(1, 1, 1)
+        Instance.new("UICorner", DiscordBtn)
+        AddRainbowStroke(DiscordBtn)
+
+        local DiscordIcon = Instance.new("ImageLabel", DiscordBtn)
+        DiscordIcon.Size = UDim2.new(0, 20, 0, 20)
+        DiscordIcon.Position = UDim2.new(0.1, 0, 0.5, -10)
+        DiscordIcon.BackgroundTransparency = 1
+        DiscordIcon.Image = "rbxassetid://18505728201"
+        
+        DiscordBtn.MouseButton1Click:Connect(function()
+            fSetClipboard(Config.DiscordURL)
+            local Status = MainFrame:FindFirstChild("StatusLabel")
+            if Status then 
+                Status.Text = "Discord Link Copied!"
+                Status.TextColor3 = Color3.fromRGB(88, 101, 242)
+            end
+            local inviteCode = string.match(Config.DiscordURL, "discord%.gg/([%w-]+)")
+            if syn and syn.request and inviteCode then
+                syn.request({Url = "http://localhost:1111/discord?invite=" .. inviteCode, Method = "GET"})
+            end
+        end)
+        
+        currentYOffset = currentYOffset + 45
     end
 
     if Config.ShowInstagram then
-        CreateSocialButton(
-            "InstaBtn",
-            "FOLLOW INSTAGRAM",
-            Color3.fromRGB(205, 65, 125),
-            "rbxassetid://18355586382",
-            Config.InstagramURL,
-            "Instagram link copied!"
-        )
-    end
+        local InstaBtn = Instance.new("TextButton", MainFrame)
+        InstaBtn.Size = UDim2.new(0.85, 0, 0, 35)
+        InstaBtn.Position = UDim2.new(0.075, 0, 0, currentYOffset)
+        InstaBtn.Text = "      FOLLOW INSTAGRAM"
+        InstaBtn.Font = "GothamBold";
+        InstaBtn.TextSize = 14
+        InstaBtn.BackgroundColor3 = Color3.fromRGB(225, 48, 108)
+        InstaBtn.TextColor3 = Color3.new(1, 1, 1)
+        Instance.new("UICorner", InstaBtn)
+        AddRainbowStroke(InstaBtn)
 
+        local InstaIcon = Instance.new("ImageLabel", InstaBtn)
+        InstaIcon.Size = UDim2.new(0, 20, 0, 20)
+        InstaIcon.Position = UDim2.new(0.1, 0, 0.5, -10)
+        InstaIcon.BackgroundTransparency = 1
+        InstaIcon.Image = "rbxassetid://18355586382"
+        
+        InstaBtn.MouseButton1Click:Connect(function()
+            fSetClipboard(Config.InstagramURL)
+            local Status = MainFrame:FindFirstChild("StatusLabel")
+            if Status then 
+                Status.Text = "Instagram Link Copied!"
+                Status.TextColor3 = Color3.fromRGB(225, 48, 108)
+            end
+        end)
+        
+        currentYOffset = currentYOffset + 45
+    end
+    
     if Config.ShowYoutube then
-        CreateSocialButton(
-            "YTBtn",
-            "SUBSCRIBE YOUTUBE",
-            Color3.fromRGB(220, 45, 45),
-            "rbxassetid://82532989017804",
-            Config.YoutubeURL,
-            "YouTube link copied!"
-        )
+        local YTBtn = Instance.new("TextButton", MainFrame)
+        YTBtn.Size = UDim2.new(0.85, 0, 0, 35)
+        YTBtn.Position = UDim2.new(0.075, 0, 0, currentYOffset)
+        YTBtn.Text = "      SUBSCRIBE YOUTUBE"
+        YTBtn.Font = "GothamBold";
+        YTBtn.TextSize = 14
+        YTBtn.BackgroundColor3 = Color3.fromRGB(255, 0, 0)
+        YTBtn.TextColor3 = Color3.new(1, 1, 1)
+        Instance.new("UICorner", YTBtn)
+        AddRainbowStroke(YTBtn)
+
+        local YTIcon = Instance.new("ImageLabel", YTBtn)
+        YTIcon.Size = UDim2.new(0, 20, 0, 20)
+        YTIcon.Position = UDim2.new(0.1, 0, 0.5, -10)
+        YTIcon.BackgroundTransparency = 1
+        YTIcon.Image = "rbxassetid://82532989017804"
+        
+        YTBtn.MouseButton1Click:Connect(function()
+            fSetClipboard(Config.YoutubeURL)
+            local Status = MainFrame:FindFirstChild("StatusLabel")
+            if Status then
+                Status.Text = "YouTube Link Copied!"
+                Status.TextColor3 = Color3.fromRGB(255, 0, 0)
+            end
+        end)
+        
+        currentYOffset = currentYOffset + 45
     end
 
-    -- Key input
-    local KeyInput = Instance.new("TextBox")
-    KeyInput.Name = "KeyInput"
-    KeyInput.Size = UDim2.new(0.85, 0, 0, 42)
-    KeyInput.Position = UDim2.new(0.075, 0, 0, currentYOffset + 8)
-    KeyInput.BackgroundColor3 = Theme.Input
-    KeyInput.BorderSizePixel = 0
-    KeyInput.PlaceholderText = "Enter your key here..."
-    KeyInput.PlaceholderColor3 = Theme.Muted
+    local KeyInput = Instance.new("TextBox", MainFrame)
+    KeyInput.Size = UDim2.new(0.85, 0, 0, 40)
+    KeyInput.Position = UDim2.new(0.075, 0, 0, currentYOffset + 15)
+    KeyInput.PlaceholderText = "Enter Key..."
     KeyInput.Text = ""
-    KeyInput.TextColor3 = Theme.White
-    KeyInput.Font = Enum.Font.Gotham
-    KeyInput.TextSize = 13
-    KeyInput.ClearTextOnFocus = false
-    KeyInput.Parent = MainFrame
-    AddCorner(KeyInput, 9)
+    KeyInput.Font = Enum.Font.GothamSemibold;
+    KeyInput.TextSize = 14
+    KeyInput.BackgroundColor3 = Color3.fromRGB(25, 25, 25);
+    KeyInput.TextColor3 = Color3.new(1, 1, 1)
+    Instance.new("UICorner", KeyInput)
 
-    local inputStroke = Instance.new("UIStroke")
-    inputStroke.Color = Theme.Blue
-    inputStroke.Transparency = 0.75
-    inputStroke.Parent = KeyInput
-
-    KeyInput.Focused:Connect(function()
-        TweenService:Create(inputStroke, TweenInfo.new(0.2), {
-            Transparency = 0.1
-        }):Play()
-    end)
-
-    KeyInput.FocusLost:Connect(function()
-        TweenService:Create(inputStroke, TweenInfo.new(0.2), {
-            Transparency = 0.75
-        }):Play()
-    end)
-
-    -- Verify button
-    local VerifyBtn = Instance.new("TextButton")
-    VerifyBtn.Name = "VerifyBtn"
+    local VerifyBtn = Instance.new("TextButton", MainFrame)
     VerifyBtn.Size = UDim2.new(0.4, 0, 0, 40)
-    VerifyBtn.Position = UDim2.new(0.075, 0, 0, currentYOffset + 60)
-    VerifyBtn.BackgroundColor3 = Theme.Blue
-    VerifyBtn.BorderSizePixel = 0
-    VerifyBtn.Text = "VERIFY KEY"
+    VerifyBtn.Position = UDim2.new(0.075, 0, 0, currentYOffset + 65)
+    VerifyBtn.Text = "VERIFY"
+    VerifyBtn.Font = "GothamBold";
+    VerifyBtn.TextSize = 14
+    VerifyBtn.BackgroundColor3 = Color3.fromRGB(0, 120, 255);
     VerifyBtn.TextColor3 = Color3.new(1, 1, 1)
-    VerifyBtn.Font = Enum.Font.GothamBold
-    VerifyBtn.TextSize = 12
-    VerifyBtn.Parent = MainFrame
-    AddCorner(VerifyBtn, 9)
-    AddHover(VerifyBtn, Theme.Blue, Theme.BlueDark)
+    Instance.new("UICorner", VerifyBtn)
 
-    -- Get key button
-    local GetKeyBtn = Instance.new("TextButton")
-    GetKeyBtn.Name = "GetKeyBtn"
+    local GetKeyBtn = Instance.new("TextButton", MainFrame)
     GetKeyBtn.Size = UDim2.new(0.4, 0, 0, 40)
-    GetKeyBtn.Position = UDim2.new(0.525, 0, 0, currentYOffset + 60)
-    GetKeyBtn.BackgroundColor3 = Theme.Panel
-    GetKeyBtn.BorderSizePixel = 0
+    GetKeyBtn.Position = UDim2.new(0.525, 0, 0, currentYOffset + 65)
     GetKeyBtn.Text = "GET KEY"
-    GetKeyBtn.TextColor3 = Theme.White
-    GetKeyBtn.Font = Enum.Font.GothamBold
-    GetKeyBtn.TextSize = 12
-    GetKeyBtn.Parent = MainFrame
-    AddCorner(GetKeyBtn, 9)
-    AddHover(GetKeyBtn, Theme.Panel, Color3.fromRGB(35, 48, 72))
+    GetKeyBtn.Font = "GothamBold";
+    GetKeyBtn.TextSize = 14
+    GetKeyBtn.BackgroundColor3 = Color3.fromRGB(35, 35, 35);
+    GetKeyBtn.TextColor3 = Color3.new(1, 1, 1)
+    Instance.new("UICorner", GetKeyBtn)
 
-    -- Status label
-    local Status = Instance.new("TextLabel")
+    local Status = Instance.new("TextLabel", MainFrame)
     Status.Name = "StatusLabel"
-    Status.Size = UDim2.new(0.9, 0, 0, 25)
-    Status.Position = UDim2.new(0.05, 0, 0, currentYOffset + 105)
+    Status.Size = UDim2.new(1, 0, 0, 30)
+    Status.Position = UDim2.new(0, 0, 0, currentYOffset + 115)
     Status.BackgroundTransparency = 1
-    Status.Text = "●  Waiting for input..."
-    Status.TextColor3 = Theme.Muted
-    Status.Font = Enum.Font.Gotham
-    Status.TextSize = 11
-    Status.Parent = MainFrame
+    Status.Text = "Waiting for input..."
+    Status.TextColor3 = Color3.fromRGB(150, 150, 150)
+    Status.Font = Enum.Font.Gotham;
+    Status.TextSize = 12
+    
+    MainFrame.Size = UDim2.new(0, 340, 0, currentYOffset + 160)
 
-    -- Footer
-    local Footer = Instance.new("TextLabel")
-    Footer.Name = "Footer"
-    Footer.Size = UDim2.new(1, 0, 0, 22)
-    Footer.Position = UDim2.new(0, 0, 0, currentYOffset + 130)
-    Footer.BackgroundTransparency = 1
-    Footer.Text = "Powered by OYB"
-    Footer.TextColor3 = Color3.fromRGB(90, 105, 130)
-    Footer.Font = Enum.Font.Gotham
-    Footer.TextSize = 10
-    Footer.Parent = MainFrame
+    VerifyBtn.MouseButton1Click:Connect(function()
+        local key = KeyInput.Text
+        if key == "" then Status.Text = "Enter a key!"; return end
+        Status.Text = "Verifying..."
+        local success, msg = redeemKey(key)
+        if success then
+            Status.Text = "Success! Loading..."
+            Status.TextColor3 = Color3.fromRGB(0, 255, 100)
+            task.wait(0.5)
+            ScreenGui:Destroy()
+            StartMainScript()
+        else
+            Status.Text = msg
+            Status.TextColor3 = Color3.fromRGB(255, 50, 50)
+        end
+    end)
 
-    -- Automatically fit the frame to enabled social buttons
-    local finalHeight = currentYOffset + 165
-    MainFrame.Size = UDim2.new(0, 340, 0, finalHeight)
-    MainFrame.Position = UDim2.new(0.5, -170, 0.5, -finalHeight / 2)
+    GetKeyBtn.MouseButton1Click:Connect(function()
+        Status.Text = "Getting Link..."
+        local success, link = cacheLink()
+        if success then
+            fSetClipboard(link)
+            Status.Text = "Link Copied!"
+            Status.TextColor3 = Color3.fromRGB(0, 170, 255)
+        else
+            Status.Text = tostring(link) 
+            Status.TextColor3 = Color3.fromRGB(255, 100, 100)
+        end
+    end)
 
-    -- Opening animation
-    MainFrame.Size = UDim2.new(0, 320, 0, finalHeight - 20)
-    MainFrame.BackgroundTransparency = 1
-
-    TweenService:Create(
-        MainFrame,
-        TweenInfo.new(0.3, Enum.EasingStyle.Quint, Enum.EasingDirection.Out),
-        {
-            Size = UDim2.new(0, 340, 0, finalHeight),
-            BackgroundTransparency = 0
-        }
-    ):Play()
-
-    -- Return UI references for your existing button handlers
-    return {
-        ScreenGui = ScreenGui,
-        MainFrame = MainFrame,
-        KeyInput = KeyInput,
-        VerifyBtn = VerifyBtn,
-        GetKeyBtn = GetKeyBtn,
-        Status = Status
-    }
+    if isfile and isfile(Config.KeyFileName) then
+        local savedKey = readfile(Config.KeyFileName)
+        if savedKey ~= "" then
+            Status.Text = "Found saved key, verifying..."
+            task.spawn(function()
+                local success, msg = redeemKey(savedKey)
+                if success then
+                    Status.Text = "Auto-login success!"
+                    Status.TextColor3 = Color3.fromRGB(0, 255, 100)
+                    task.wait(0.5)
+                    ScreenGui:Destroy()
+                    StartMainScript()
+                else
+                    Status.Text = "Saved key expired or invalid."
+                    Status.TextColor3 = Color3.fromRGB(255, 150, 0)
+                end
+            end)
+        end
+    end
 end
 
 local player = game:GetService("Players").LocalPlayer
